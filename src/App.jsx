@@ -22,7 +22,7 @@ import Login from './page/accountClaude/Login';
 import Register from './page/accountClaude/Register';
 import ForgetPassword from './page/accountClaude/ForgotPassword';
 import ResetPassword from './page/accountClaude/ResetPassword';
-
+import ProtectedRoute from './components/ProtectedRoute';
 import EmployerDashboard from './page/dashboard/EmployerDashboard';
 import JobseekerDashbord from './page/dashboard/JobseekerDashboard';
 // import PostNewJob from './page/dashboard/PostNewJob';
@@ -40,6 +40,8 @@ import ContactUs from './page/ContactUs';
 import JobApplications from './page/JobApplications';
 import EmployerApplicationsManagement from './page/EmployerApplicationsManagement';
 import Jobs_Enhanced from './page/Jobs_Enhanced';
+import EmployerJobsPage from './page/dashboard/EmployerJobsPage';
+import FeaturedJobsPage from './page/dashboard/FeaturedJobsPage';
 
 
 
@@ -147,6 +149,16 @@ function App() {
                               <Route path="/contact-us" element={<ContactUs />} />
                               <Route path="/applications" element={<JobApplications />} />
                               <Route path="/employer/applications" element={<EmployerApplicationsManagement />} />
+
+
+                              <Route
+                                    path="/employer-jobs"
+                                    element={<ProtectedRoute role="employer" element={<EmployerJobsPage />} />}
+                              />
+                              <Route
+                                    path="/featured-jobs"
+                                    element={<ProtectedRoute role="employer" element={<FeaturedJobsPage />} />}
+                              />
 
                         </Routes>
 

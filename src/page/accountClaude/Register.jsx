@@ -122,7 +122,7 @@ export default function Register() {
 
       
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Grid container sx={{ minHeight: '100vh' }}>
                         {/* Left side illustration */}
@@ -326,6 +326,6 @@ export default function Register() {
                               </form>
                         </Grid>
                   </Grid>
-            </>
+            </Box>
       );
 }

@@ -180,7 +180,7 @@ export default function EmployerApplicationsManagement() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: { xs: 3, sm: 4, md: 6 } }}>
                         <Container maxWidth="lg">
@@ -514,6 +514,6 @@ export default function EmployerApplicationsManagement() {
                               </Button>
                         </DialogActions>
                   </Dialog>
-            </>
+            </Box>
       );
 }

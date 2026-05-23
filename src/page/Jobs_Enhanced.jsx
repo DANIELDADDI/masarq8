@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Box, Typography, Grid, Card, CardContent, Chip, Button, Stack, TextField, InputAdornment, CircularProgress, Paper, useTheme, useMediaQuery, Skeleton, Alert, FormControl, InputLabel, Select, MenuItem, Divider, } from "@mui/material";
 import { Search as SearchIcon, LocationOn as LocationIcon, WorkOutline as WorkIcon, TrendingUp as TrendingIcon, Star as StarIcon, Business as BusinessIcon, } from "@mui/icons-material";
 import jobsApi from "../apiClaude/jobsApi";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import ApplyJobModal from "../components/ApplyJobModal";
 import { useToast } from "../components/Toast";
 
@@ -52,6 +52,7 @@ export default function Jobs_Enhanced() {
       const [selectedJob, setSelectedJob] = useState(null);
 
       const navigate = useNavigate();
+      const location = useLocation();
       const { showSuccess, ToastComponent } = useToast();
       const theme = useTheme();
       const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -60,7 +61,7 @@ export default function Jobs_Enhanced() {
 
       useEffect(() => {
             fetchJobs();
-      }, []);
+      }, [location.pathname]);
 
       const fetchJobs = async () => {
             try {

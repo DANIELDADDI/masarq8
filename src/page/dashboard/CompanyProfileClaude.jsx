@@ -1,17 +1,9 @@
 // src/pages/CompanyProfilePage.jsx
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {Box,Container,Card,CardContent,Typography,TextField,Button,Grid,Stack,CircularProgress,Alert,Avatar,Paper,Divider,Tab,Tabs,
-      Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Chip, InputAdornment} from '@mui/material';
-import {Edit as EditIcon,
-      Save as SaveIcon,
-      Cancel as CancelIcon,
-      PhotoCamera as PhotoCameraIcon,
-      Close as CloseIcon,
-      // Building as BuildingIcon,
-      Build,
-      Public as PublicIcon,LocationOn as LocationIcon,Phone as PhoneIcon,Cake as CakeIcon,People as PeopleIcon,Business as BusinessIcon,Email as EmailIcon,
-      Info as InfoIcon
+import {Box,Container,Card,CardContent,Typography,TextField,Button,Grid,Stack,CircularProgress,Alert,Avatar,Paper,Divider,Tab,Tabs,Dialog, DialogTitle, DialogContent, DialogActions, IconButton, Chip, InputAdornment} from '@mui/material';
+import {Edit as EditIcon,Save as SaveIcon,Cancel as CancelIcon,PhotoCamera as PhotoCameraIcon,Close as CloseIcon,Build,
+      Public as PublicIcon,LocationOn as LocationIcon,Phone as PhoneIcon,Cake as CakeIcon,People as PeopleIcon,Business as BusinessIcon,Email as EmailIcon,Info as InfoIcon
 } from '@mui/icons-material';
 import companyApi from '../../apiClaude/companyApi';
 import authApi from '../../apiClaude/authApi';

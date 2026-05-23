@@ -336,24 +336,22 @@ export default function HeaderCom() {
                                     </MenuItem>
 
                                     {/* Employer Only - Company Profile */}
-                                    {user.user_type === 'employer' && (
-                                          <>
-                                                <Divider />
-                                                <MenuItem onClick={() => navigateTo('/company-profile')}>
-                                                      <ListItemIcon>
-                                                            <BusinessIcon fontSize="small" />
-                                                      </ListItemIcon>
-                                                      <Typography variant="body2">Company Profile</Typography>
-                                                </MenuItem>
+                                    {user.user_type === 'employer' && [
+                                          <Divider key="emp-divider" />,
+                                          <MenuItem key="company-profile" onClick={() => navigateTo('/company-profile')}>
+                                                <ListItemIcon>
+                                                      <BusinessIcon fontSize="small" />
+                                                </ListItemIcon>
+                                                <Typography variant="body2">Company Profile</Typography>
+                                          </MenuItem>,
 
-                                                <MenuItem onClick={() => navigateTo('/payment-history')}>
-                                                      <ListItemIcon>
-                                                            <HistoryIcon fontSize="small" />
-                                                      </ListItemIcon>
-                                                      <Typography variant="body2">Payment History</Typography>
-                                                </MenuItem>
-                                          </>
-                                    )}
+                                          <MenuItem key="payment-history" onClick={() => navigateTo('/payment-history')}>
+                                                <ListItemIcon>
+                                                      <HistoryIcon fontSize="small" />
+                                                </ListItemIcon>
+                                                <Typography variant="body2">Payment History</Typography>
+                                          </MenuItem>
+                                    ]}
 
                                     {/* Settings */}
                                     <Divider />
