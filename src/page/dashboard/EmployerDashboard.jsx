@@ -1,12 +1,8 @@
 // src/pages/EmployerDashboard.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Container, Grid, Card, CardContent, Typography, Button, Tab, Tabs, Stack, Alert, CircularProgress, Table, TableBody,
-      TableCell,TableContainer,TableHead,TableRow,Avatar,Chip,Dialog,DialogTitle,DialogContent,DialogActions
-} from '@mui/material';
-import {PostAdd as PostAddIcon,Visibility as ViewsIcon,GroupAdd as ApplicationsIcon,TrendingUp as StatsIcon,Star as StarIcon,Edit as EditIcon,Delete as DeleteIcon,
-      Close as CloseIcon
-} from '@mui/icons-material';
+import { Box, Container, Grid, Card, CardContent, Typography, Button, Tab, Tabs, Stack, Alert, CircularProgress, Table, TableBody,TableCell,TableContainer,TableHead,TableRow,Avatar,Chip,Dialog,DialogTitle,DialogContent,DialogActions} from '@mui/material';
+import {PostAdd as PostAddIcon,Visibility as ViewsIcon,GroupAdd as ApplicationsIcon,TrendingUp as StatsIcon,Star as StarIcon,Edit as EditIcon,Delete as DeleteIcon,Close as CloseIcon} from '@mui/icons-material';
 import authApi from '../../apiClaude/authApi';
 import jobsApi from '../../apiClaude/jobsApi';
 import subscriptionApi from '../../apiClaude/subscriptionApi';
@@ -180,9 +176,11 @@ export default function EmployerDashboard() {
                                     )}
                               </Box>
 
+
+
                               {/* Stats Section */}
                               <Grid container spacing={3} sx={{ mb: 4 }}>
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid size={{xs:12, sm:6, md:3}} >
                                           <Card sx={{ textAlign: 'center', py: 2 }}>
                                                 <CardContent>
                                                       <PostAddIcon sx={{ fontSize: 40, color: '#1976d2', mb: 1 }} />
@@ -196,7 +194,7 @@ export default function EmployerDashboard() {
                                           </Card>
                                     </Grid>
 
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                           <Card sx={{ textAlign: 'center', py: 2 }}>
                                                 <CardContent>
                                                       <ApplicationsIcon sx={{ fontSize: 40, color: '#ff9800', mb: 1 }} />
@@ -210,7 +208,7 @@ export default function EmployerDashboard() {
                                           </Card>
                                     </Grid>
 
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                           <Card sx={{ textAlign: 'center', py: 2 }}>
                                                 <CardContent>
                                                       <ViewsIcon sx={{ fontSize: 40, color: '#4caf50', mb: 1 }} />
@@ -224,7 +222,7 @@ export default function EmployerDashboard() {
                                           </Card>
                                     </Grid>
 
-                                    <Grid item xs={12} sm={6} md={3}>
+                                    <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                           <Card sx={{ textAlign: 'center', py: 2 }}>
                                                 <CardContent>
                                                       <StarIcon sx={{ fontSize: 40, color: '#f44336', mb: 1 }} />
@@ -396,7 +394,7 @@ export default function EmployerDashboard() {
                                                 <Card variant="outlined">
                                                       <CardContent>
                                                             <Grid container spacing={2}>
-                                                                  <Grid item xs={12} sm={6}>
+                                                                  <Grid size={{ xs: 12, sm: 6 }}>
                                                                         <Typography variant="body2" sx={{ color: '#666' }}>
                                                                               Contact Email
                                                                         </Typography>
@@ -405,7 +403,7 @@ export default function EmployerDashboard() {
                                                                         </Typography>
                                                                   </Grid>
 
-                                                                  <Grid item xs={12} sm={6}>
+                                                                  <Grid size={{ xs: 12, sm: 6}}>
                                                                         <Typography variant="body2" sx={{ color: '#666' }}>
                                                                               Phone
                                                                         </Typography>
@@ -414,7 +412,7 @@ export default function EmployerDashboard() {
                                                                         </Typography>
                                                                   </Grid>
 
-                                                                  <Grid item xs={12}>
+                                                                  <Grid size={{ xs: 12}}>
                                                                         <Button variant="contained" onClick={()=> navigate('/company-profile')}>
                                                                               Edit Company Profile
                                                                         </Button>
@@ -470,7 +468,7 @@ export default function EmployerDashboard() {
                                           </Typography>
 
                                           <Grid container spacing={2}>
-                                                <Grid item xs={12} sm={6} md={3}>
+                                                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                                       <Button
                                                             variant="contained"
                                                             fullWidth
@@ -481,7 +479,7 @@ export default function EmployerDashboard() {
                                                       </Button>
                                                 </Grid>
 
-                                                <Grid item xs={12} sm={6} md={3}>
+                                                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                                       <Button
                                                             variant="outlined"
                                                             fullWidth
@@ -492,7 +490,7 @@ export default function EmployerDashboard() {
                                                       </Button>
                                                 </Grid>
 
-                                                <Grid item xs={12} sm={6} md={3}>
+                                                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                                       <Button
                                                             variant="outlined"
                                                             fullWidth
@@ -503,7 +501,7 @@ export default function EmployerDashboard() {
                                                       </Button>
                                                 </Grid>
 
-                                                <Grid item xs={12} sm={6} md={3}>
+                                                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                                                       <Button
                                                             variant="outlined"
                                                             fullWidth

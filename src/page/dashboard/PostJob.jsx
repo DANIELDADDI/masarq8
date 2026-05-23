@@ -1,10 +1,10 @@
-// // src/pages/PostJob.jsx
 // import { useState, useEffect } from 'react';
 // import { useNavigate, useParams } from 'react-router-dom';
-// import {Box,Container,Card,CardContent,Typography,TextField,Button,Grid,Stack,CircularProgress,Alert,Chip,FormControl,InputLabel,
-//       Select,MenuItem,FormGroup,FormControlLabel,Checkbox,Divider,Paper
+// import {
+//       Box, Container, Card, CardContent, Typography, TextField, Button, Grid, Stack, CircularProgress, Alert, Chip, FormControl, InputLabel,
+//       Select, MenuItem, FormGroup, FormControlLabel, Checkbox, Divider, Paper
 // } from '@mui/material';
-// import {Save as SaveIcon,Clear as ClearIcon,ArrowBack as ArrowBackIcon,Info as InfoIcon} from '@mui/icons-material';
+// import { Save as SaveIcon, Clear as ClearIcon, ArrowBack as ArrowBackIcon, Info as InfoIcon } from '@mui/icons-material';
 // import jobsApi from '../../apiClaude/jobsApi';
 // import subscriptionApi from '../../apiClaude/subscriptionApi';
 // import authApi from '../../apiClaude/authApi';
@@ -216,7 +216,7 @@
 //                   <Box sx={{ backgroundColor: '#000000', minHeight: '100vh', py: { xs: 2, sm: 3, md: 4 } }}>
 //                         <Container maxWidth="md">
 //                               {/* Header */}
-//                               <Box  sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
+//                               <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
 //                                     <Button
 //                                           startIcon={<ArrowBackIcon />}
 //                                           onClick={() => navigate('/employer-jobs')}
@@ -279,7 +279,7 @@
 //                                     <CardContent sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
 //                                           <Stack spacing={3}>
 
-                                                
+
 //                                                 {/* Basic Information */}
 //                                                 <Box>
 //                                                       <Typography
@@ -294,7 +294,7 @@
 //                                                       </Typography>
 
 //                                                       <Grid container spacing={2}>
-//                                                             <Grid size={{xs:12}} >
+//                                                             <Grid size={{ xs: 12 }} >
 //                                                                   <TextField
 //                                                                         fullWidth
 //                                                                         label="Job Title"
@@ -309,7 +309,7 @@
 //                                                                   />
 //                                                             </Grid>
 
-//                                                             <Grid size={{xs:12, sm:6}} >
+//                                                             <Grid size={{ xs: 12, sm: 6 }} >
 //                                                                   <FormControl fullWidth error={!!errors.categoryId}>
 //                                                                         <InputLabel>Job Category</InputLabel>
 //                                                                         <Select
@@ -650,21 +650,16 @@
 // }
 
 
-
-
-// src/pages/PostJob.jsx
+// src/pages/PostJob.jsx - UPDATED WITH DYNAMIC CATEGORIES
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import {
-      Box, Container, Card, CardContent, Typography, TextField, Button, Grid, Stack, CircularProgress, Alert, Chip, FormControl, InputLabel,
-      Select, MenuItem, FormGroup, FormControlLabel, Checkbox, Divider, Paper
-} from '@mui/material';
-import { Save as SaveIcon, Clear as ClearIcon, ArrowBack as ArrowBackIcon, Info as InfoIcon } from '@mui/icons-material';
+import {Box,Container,Card,CardContent,Typography,TextField,Button,Grid,Stack,CircularProgress,Alert,Chip,FormControl,InputLabel,Select,MenuItem,FormGroup,FormControlLabel,Checkbox,Divider,Paper} from '@mui/material';
+import {Save as SaveIcon,Clear as ClearIcon,ArrowBack as ArrowBackIcon,Info as InfoIcon} from '@mui/icons-material';
 import jobsApi from '../../apiClaude/jobsApi';
 import subscriptionApi from '../../apiClaude/subscriptionApi';
 import authApi from '../../apiClaude/authApi';
 import { useToast } from '../../components/Toast';
-
+import axios from '../../config/axios';
 
 const JOB_TYPES = ['Full-Time', 'Part-Time', 'Contract', 'Freelance', 'Temporary'];
 const EXPERIENCE_LEVELS = ['Entry-Level', 'Mid-Level', 'Senior', 'Executive'];
@@ -679,6 +674,7 @@ export default function PostJob() {
       const [submitting, setSubmitting] = useState(false);
       const [subscription, setSubscription] = useState(null);
       const [categories, setCategories] = useState([]);
+      const [categoriesLoading, setCategoriesLoading] = useState(true);
       const [skillInput, setSkillInput] = useState('');
 
       const [formData, setFormData] = useState({
@@ -709,23 +705,13 @@ export default function PostJob() {
 
       const fetchInitialData = async () => {
             try {
+                  // Fetch categories from API
+                  const categoriesResponse = await axios.get('/api/v1/categories');
+                  setCategories(categoriesResponse.data.data || []);
+
                   // Fetch subscription to check limits
                   const sub = await subscriptionApi.getMySubscription();
                   setSubscription(sub);
-
-                  // Fetch categories (from jobs API or static)
-                  // For now using static categories
-                  const jobCategories = [
-                        { id: 1, name: 'Technology' },
-                        { id: 2, name: 'Finance' },
-                        { id: 3, name: 'Healthcare' },
-                        { id: 4, name: 'Sales & Marketing' },
-                        { id: 5, name: 'Education' },
-                        { id: 6, name: 'Engineering' },
-                        { id: 7, name: 'Hospitality' },
-                        { id: 8, name: 'Agriculture' }
-                  ];
-                  setCategories(jobCategories);
 
                   // If editing, fetch job details
                   if (jobId) {
@@ -746,8 +732,13 @@ export default function PostJob() {
                   }
             } catch (error) {
                   showError(error.message || 'Failed to load data');
+                  // If categories fail to load, show error and prevent form submission
+                  if (error.message.includes('categories')) {
+                        setErrors({ categories: 'Failed to load job categories. Please refresh the page.' });
+                  }
             } finally {
                   setLoading(false);
+                  setCategoriesLoading(false);
             }
       };
 
@@ -766,6 +757,12 @@ export default function PostJob() {
 
             if (!formData.categoryId) {
                   newErrors.categoryId = 'Job category is required';
+            } else {
+                  // Verify category exists
+                  const categoryExists = categories.some(cat => cat.id == formData.categoryId);
+                  if (!categoryExists) {
+                        newErrors.categoryId = 'Invalid category selected. Please refresh and try again.';
+                  }
             }
 
             if (!formData.location.trim()) {
@@ -849,9 +846,19 @@ export default function PostJob() {
                         showSuccess('Job posted successfully!');
                   }
 
-                  setTimeout(() => navigate('/employer-jobs'), 1500);
+                  setTimeout(() => navigate('/employer-dashboard'), 1500);
             } catch (error) {
-                  showError(error.message || 'Failed to save job');
+                  console.error('Job submission error:', error);
+
+                  // Better error messages for common issues
+                  if (error.message.includes('foreign key')) {
+                        showError('Invalid category selected. Please refresh and try again.');
+                        setErrors({ categoryId: 'Invalid category. Please select a valid one.' });
+                  } else if (error.message.includes('limit')) {
+                        showError('You have reached your job posting limit. Please upgrade your plan.');
+                  } else {
+                        showError(error.message || 'Failed to save job');
+                  }
             } finally {
                   setSubmitting(false);
             }
@@ -874,8 +881,8 @@ export default function PostJob() {
                               <Box sx={{ mb: { xs: 2, sm: 3, md: 4 } }}>
                                     <Button
                                           startIcon={<ArrowBackIcon />}
-                                          onClick={() => navigate('/employer-jobs')}
-                                          sx={{ mb: 2, textTransform: 'none' }}
+                                          onClick={() => navigate('/employer-dashboard')}
+                                          sx={{ mb: 2, textTransform: 'none', color: '#fff' }}
                                     >
                                           Back
                                     </Button>
@@ -885,7 +892,8 @@ export default function PostJob() {
                                           sx={{
                                                 fontWeight: 700,
                                                 fontSize: { xs: '1.5rem', sm: '1.8rem', md: '2rem' },
-                                                mb: 1
+                                                mb: 1,
+                                                color: '#fff'
                                           }}
                                     >
                                           {jobId ? '✏️ Edit Job Offer' : '📝 Post a New Job Offer'}
@@ -894,7 +902,7 @@ export default function PostJob() {
                                     <Typography
                                           variant="body1"
                                           sx={{
-                                                color: '#666',
+                                                color: '#999',
                                                 fontSize: { xs: '0.875rem', sm: '0.95rem', md: '1rem' }
                                           }}
                                     >
@@ -904,100 +912,184 @@ export default function PostJob() {
                                     </Typography>
                               </Box>
 
-                              {/* Subscription Alert */}
-                              {subscription && (
-                                    <Alert
-                                          severity={subscription.remaining_posts > 5 ? 'success' : 'warning'}
-                                          sx={{ mb: 3, fontSize: { xs: '0.75rem', sm: '0.85rem', md: '0.95rem' } }}
-                                    >
-                                          📊 Posts Remaining: <strong>{subscription.remaining_posts}</strong> / {subscription.job_posts_limit === -1 ? '∞' : subscription.job_posts_limit}
-                                          {subscription.remaining_posts <= 0 && (
-                                                <>
-                                                      {' '}
-                                                      <Button
-                                                            size="small"
-                                                            onClick={() => navigate('/subscriptions')}
-                                                            sx={{ ml: 1, textDecoration: 'underline' }}
-                                                      >
-                                                            Upgrade Plan
-                                                      </Button>
-                                                </>
-                                          )}
+                              {/* Error Alert */}
+                              {errors.categories && (
+                                    <Alert severity="error" sx={{ mb: 3 }}>
+                                          {errors.categories}
+                                          <Button
+                                                size="small"
+                                                sx={{ ml: 2 }}
+                                                onClick={() => window.location.reload()}
+                                          >
+                                                Reload Page
+                                          </Button>
                                     </Alert>
                               )}
 
-
-
+                              {/* Subscription Info */}
+                              {subscription && (
+                                    <Alert severity="info" sx={{ mb: 3 }}>
+                                          <strong>{subscription.plan_name} Plan:</strong> You have{' '}
+                                          {subscription.job_posts_limit === -1
+                                                ? 'unlimited'
+                                                : subscription.job_posts_limit - subscription.jobs_posted || subscription.job_posts_limit}{' '}
+                                          job posts remaining this month
+                                    </Alert>
+                              )}
 
                               {/* Main Form */}
-                              <Card sx={{ mb: 3 }}>
-                                    <CardContent sx={{ p: { xs: 2, sm: 3, md: 4 } }}>
-                                          <Stack spacing={3}>
-
-
+                              <Card sx={{ p: { xs: 2, sm: 3, md: 4 }, backgroundColor: '#1a1a1a', color: '#fff' }}>
+                                    <CardContent sx={{ p: 0 }}>
+                                          <Stack spacing={4}>
                                                 {/* Basic Information */}
                                                 <Box>
                                                       <Typography
                                                             variant="h6"
                                                             sx={{
                                                                   fontWeight: 700,
-                                                                  fontSize: { xs: '0.95rem', sm: '1.1rem', md: '1.25rem' },
-                                                                  mb: 2
+                                                                  mb: 2,
+                                                                  fontSize: { xs: '1rem', sm: '1.1rem', md: '1.2rem' }
                                                             }}
                                                       >
-                                                            💼 Basic Information
+                                                            📌 Basic Information
                                                       </Typography>
 
-                                                      <Grid container spacing={2}>
-                                                            <Grid size={{ xs: 12 }} >
-                                                                  <TextField
-                                                                        fullWidth
-                                                                        label="Job Title"
-                                                                        name="title"
-                                                                        value={formData.title}
-                                                                        onChange={handleChange}
-                                                                        error={!!errors.title}
-                                                                        helperText={errors.title}
-                                                                        disabled={submitting}
-                                                                        placeholder="e.g., Senior React Developer"
-                                                                        inputProps={{ style: { fontSize: { xs: '0.9rem', sm: '1rem' } } }}
-                                                                  />
-                                                            </Grid>
+                                                      <Stack spacing={2}>
+                                                            <TextField
+                                                                  fullWidth
+                                                                  label="Job Title"
+                                                                  name="title"
+                                                                  value={formData.title}
+                                                                  onChange={handleChange}
+                                                                  error={!!errors.title}
+                                                                  helperText={errors.title}
+                                                                  disabled={submitting}
+                                                                  placeholder="e.g., Senior React Developer"
+                                                                  variant="outlined"
+                                                                  sx={{
+                                                                        '& .MuiOutlinedInput-root': {
+                                                                              color: '#fff',
+                                                                              '& fieldset': { borderColor: '#444' },
+                                                                              '&:hover fieldset': { borderColor: '#666' },
+                                                                        },
+                                                                        '& .MuiOutlinedInput-input::placeholder': {
+                                                                              color: '#666',
+                                                                              opacity: 1,
+                                                                        },
+                                                                  }}
+                                                            />
 
-                                                            <Grid size={{ xs: 12, sm: 6 }} >
+                                                            <TextField
+                                                                  fullWidth
+                                                                  multiline
+                                                                  rows={4}
+                                                                  label="Job Description"
+                                                                  name="description"
+                                                                  value={formData.description}
+                                                                  onChange={handleChange}
+                                                                  error={!!errors.description}
+                                                                  helperText={errors.description}
+                                                                  disabled={submitting}
+                                                                  placeholder="Describe the job, responsibilities, and what makes it interesting..."
+                                                                  variant="outlined"
+                                                                  sx={{
+                                                                        '& .MuiOutlinedInput-root': {
+                                                                              color: '#fff',
+                                                                              '& fieldset': { borderColor: '#444' },
+                                                                        },
+                                                                  }}
+                                                            />
+
+                                                            <TextField
+                                                                  fullWidth
+                                                                  multiline
+                                                                  rows={3}
+                                                                  label="Requirements (Optional)"
+                                                                  name="requirements"
+                                                                  value={formData.requirements}
+                                                                  onChange={handleChange}
+                                                                  disabled={submitting}
+                                                                  placeholder="List specific requirements or qualifications..."
+                                                                  variant="outlined"
+                                                                  sx={{
+                                                                        '& .MuiOutlinedInput-root': {
+                                                                              color: '#fff',
+                                                                              '& fieldset': { borderColor: '#444' },
+                                                                        },
+                                                                  }}
+                                                            />
+
+                                                            {/* Category - Now from API */}
+                                                            {categoriesLoading ? (
+                                                                  <Box sx={{ py: 2 }}>
+                                                                        <CircularProgress size={24} />
+                                                                  </Box>
+                                                            ) : (
                                                                   <FormControl fullWidth error={!!errors.categoryId}>
-                                                                        <InputLabel>Job Category</InputLabel>
+                                                                        <InputLabel sx={{ color: '#999' }}>Job Category *</InputLabel>
                                                                         <Select
                                                                               name="categoryId"
                                                                               value={formData.categoryId}
                                                                               onChange={handleChange}
-                                                                              label="Job Category"
-                                                                              disabled={submitting}
+                                                                              disabled={submitting || categories.length === 0}
+                                                                              label="Job Category *"
+                                                                              sx={{
+                                                                                    color: '#fff',
+                                                                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#444' },
+                                                                                    '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#666' },
+                                                                              }}
                                                                         >
-                                                                              <MenuItem value="">Select Category</MenuItem>
-                                                                              {categories.map(cat => (
-                                                                                    <MenuItem key={cat.id} value={cat.id}>
-                                                                                          {cat.name}
+                                                                              {categories.length === 0 ? (
+                                                                                    <MenuItem disabled>
+                                                                                          No categories available. Please refresh.
                                                                                     </MenuItem>
-                                                                              ))}
+                                                                              ) : (
+                                                                                    categories.map(cat => (
+                                                                                          <MenuItem key={cat.id} value={cat.id}>
+                                                                                                {cat.icon} {cat.name}
+                                                                                          </MenuItem>
+                                                                                    ))
+                                                                              )}
                                                                         </Select>
+                                                                        {errors.categoryId && (
+                                                                              <Typography variant="caption" sx={{ color: '#f44336', mt: 1 }}>
+                                                                                    {errors.categoryId}
+                                                                              </Typography>
+                                                                        )}
                                                                   </FormControl>
-                                                                  {errors.categoryId && (
-                                                                        <Typography variant="caption" sx={{ color: '#d32f2f', mt: 0.5, display: 'block' }}>
-                                                                              {errors.categoryId}
-                                                                        </Typography>
-                                                                  )}
-                                                            </Grid>
+                                                            )}
+                                                      </Stack>
+                                                </Box>
 
-                                                            <Grid size={{ xs: 12, sm: 6 }}>
+                                                <Divider sx={{ borderColor: '#444' }} />
+
+                                                {/* Job Details */}
+                                                <Box>
+                                                      <Typography
+                                                            variant="h6"
+                                                            sx={{
+                                                                  fontWeight: 700,
+                                                                  mb: 2,
+                                                                  fontSize: { xs: '1rem', sm: '1.1rem', md: '1.2rem' }
+                                                            }}
+                                                      >
+                                                            💼 Job Details
+                                                      </Typography>
+
+                                                      <Grid container spacing={2}>
+                                                            <Grid item xs={12} sm={6}>
                                                                   <FormControl fullWidth>
-                                                                        <InputLabel>Job Type</InputLabel>
+                                                                        <InputLabel sx={{ color: '#999' }}>Job Type</InputLabel>
                                                                         <Select
                                                                               name="jobType"
                                                                               value={formData.jobType}
                                                                               onChange={handleChange}
-                                                                              label="Job Type"
                                                                               disabled={submitting}
+                                                                              label="Job Type"
+                                                                              sx={{
+                                                                                    color: '#fff',
+                                                                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#444' },
+                                                                              }}
                                                                         >
                                                                               {JOB_TYPES.map(type => (
                                                                                     <MenuItem key={type} value={type}>
@@ -1008,15 +1100,19 @@ export default function PostJob() {
                                                                   </FormControl>
                                                             </Grid>
 
-                                                            <Grid size={{ xs: 12, sm: 6 }}>
+                                                            <Grid item xs={12} sm={6}>
                                                                   <FormControl fullWidth>
-                                                                        <InputLabel>Experience Level</InputLabel>
+                                                                        <InputLabel sx={{ color: '#999' }}>Experience Level</InputLabel>
                                                                         <Select
                                                                               name="experienceLevel"
                                                                               value={formData.experienceLevel}
                                                                               onChange={handleChange}
-                                                                              label="Experience Level"
                                                                               disabled={submitting}
+                                                                              label="Experience Level"
+                                                                              sx={{
+                                                                                    color: '#fff',
+                                                                                    '& .MuiOutlinedInput-notchedOutline': { borderColor: '#444' },
+                                                                              }}
                                                                         >
                                                                               {EXPERIENCE_LEVELS.map(level => (
                                                                                     <MenuItem key={level} value={level}>
@@ -1027,41 +1123,49 @@ export default function PostJob() {
                                                                   </FormControl>
                                                             </Grid>
 
-                                                            <Grid size={{ xs: 12, sm: 6 }}>
-                                                                  <FormControlLabel
-                                                                        control={
-                                                                              <Checkbox
-                                                                                    name="remote"
-                                                                                    checked={formData.remote}
-                                                                                    onChange={handleChange}
-                                                                                    disabled={submitting}
-                                                                              />
-                                                                        }
-                                                                        label="🌍 Remote Position"
+                                                            <Grid item xs={12} sm={6}>
+                                                                  <TextField
+                                                                        fullWidth
+                                                                        type="number"
+                                                                        label="Min Salary (Optional)"
+                                                                        name="salaryMin"
+                                                                        value={formData.salaryMin}
+                                                                        onChange={handleChange}
+                                                                        disabled={submitting}
+                                                                        placeholder="0"
+                                                                        variant="outlined"
+                                                                        sx={{
+                                                                              '& .MuiOutlinedInput-root': {
+                                                                                    color: '#fff',
+                                                                                    '& fieldset': { borderColor: '#444' },
+                                                                              },
+                                                                        }}
                                                                   />
                                                             </Grid>
-                                                      </Grid>
-                                                </Box>
 
+                                                            <Grid item xs={12} sm={6}>
+                                                                  <TextField
+                                                                        fullWidth
+                                                                        type="number"
+                                                                        label="Max Salary (Optional)"
+                                                                        name="salaryMax"
+                                                                        value={formData.salaryMax}
+                                                                        onChange={handleChange}
+                                                                        error={!!errors.salaryMax}
+                                                                        helperText={errors.salaryMax}
+                                                                        disabled={submitting}
+                                                                        placeholder="0"
+                                                                        variant="outlined"
+                                                                        sx={{
+                                                                              '& .MuiOutlinedInput-root': {
+                                                                                    color: '#fff',
+                                                                                    '& fieldset': { borderColor: '#444' },
+                                                                              },
+                                                                        }}
+                                                                  />
+                                                            </Grid>
 
-
-                                                <Divider />
-
-                                                {/* Location & Salary */}
-                                                <Box>
-                                                      <Typography
-                                                            variant="h6"
-                                                            sx={{
-                                                                  fontWeight: 700,
-                                                                  fontSize: { xs: '0.95rem', sm: '1.1rem', md: '1.25rem' },
-                                                                  mb: 2
-                                                            }}
-                                                      >
-                                                            📍 Location & Salary
-                                                      </Typography>
-
-                                                      <Grid container spacing={2}>
-                                                            <Grid item xs={12}>
+                                                            <Grid item xs={12} sm={6}>
                                                                   <TextField
                                                                         fullWidth
                                                                         label="Location"
@@ -1071,94 +1175,44 @@ export default function PostJob() {
                                                                         error={!!errors.location}
                                                                         helperText={errors.location}
                                                                         disabled={submitting}
-                                                                        placeholder="e.g., Kuwait City, Salmiya"
+                                                                        placeholder="e.g., Kuwait City"
+                                                                        variant="outlined"
+                                                                        sx={{
+                                                                              '& .MuiOutlinedInput-root': {
+                                                                                    color: '#fff',
+                                                                                    '& fieldset': { borderColor: '#444' },
+                                                                              },
+                                                                        }}
                                                                   />
                                                             </Grid>
 
                                                             <Grid item xs={12} sm={6}>
-                                                                  <TextField
-                                                                        fullWidth
-                                                                        label="Minimum Salary (KWD)"
-                                                                        name="salaryMin"
-                                                                        type="number"
-                                                                        value={formData.salaryMin}
-                                                                        onChange={handleChange}
-                                                                        disabled={submitting}
-                                                                        placeholder="5000"
-                                                                  />
-                                                            </Grid>
-
-                                                            <Grid item xs={12} sm={6}>
-                                                                  <TextField
-                                                                        fullWidth
-                                                                        label="Maximum Salary (KWD)"
-                                                                        name="salaryMax"
-                                                                        type="number"
-                                                                        value={formData.salaryMax}
-                                                                        onChange={handleChange}
-                                                                        error={!!errors.salaryMax}
-                                                                        helperText={errors.salaryMax}
-                                                                        disabled={submitting}
-                                                                        placeholder="10000"
+                                                                  <FormControlLabel
+                                                                        control={
+                                                                              <Checkbox
+                                                                                    name="remote"
+                                                                                    checked={formData.remote}
+                                                                                    onChange={handleChange}
+                                                                                    disabled={submitting}
+                                                                                    sx={{ color: '#1976d2' }}
+                                                                              />
+                                                                        }
+                                                                        label={<Typography sx={{ color: '#fff' }}>Remote Available</Typography>}
                                                                   />
                                                             </Grid>
                                                       </Grid>
                                                 </Box>
 
-                                                <Divider />
+                                                <Divider sx={{ borderColor: '#444' }} />
 
-                                                {/* Job Details */}
+                                                {/* Skills */}
                                                 <Box>
                                                       <Typography
                                                             variant="h6"
                                                             sx={{
                                                                   fontWeight: 700,
-                                                                  fontSize: { xs: '0.95rem', sm: '1.1rem', md: '1.25rem' },
-                                                                  mb: 2
-                                                            }}
-                                                      >
-                                                            📄 Job Details
-                                                      </Typography>
-
-                                                      <Stack spacing={2}>
-                                                            <TextField
-                                                                  fullWidth
-                                                                  multiline
-                                                                  rows={5}
-                                                                  label="Job Description"
-                                                                  name="description"
-                                                                  value={formData.description}
-                                                                  onChange={handleChange}
-                                                                  error={!!errors.description}
-                                                                  helperText={errors.description || 'Minimum 100 characters'}
-                                                                  disabled={submitting}
-                                                                  placeholder="Describe the job role, responsibilities, and what you're looking for in a candidate..."
-                                                            />
-
-                                                            <TextField
-                                                                  fullWidth
-                                                                  multiline
-                                                                  rows={4}
-                                                                  label="Requirements & Qualifications"
-                                                                  name="requirements"
-                                                                  value={formData.requirements}
-                                                                  onChange={handleChange}
-                                                                  disabled={submitting}
-                                                                  placeholder="List the qualifications, experience, and other requirements..."
-                                                            />
-                                                      </Stack>
-                                                </Box>
-
-                                                <Divider />
-
-                                                {/* Skills Required */}
-                                                <Box>
-                                                      <Typography
-                                                            variant="h6"
-                                                            sx={{
-                                                                  fontWeight: 700,
-                                                                  fontSize: { xs: '0.95rem', sm: '1.1rem', md: '1.25rem' },
-                                                                  mb: 2
+                                                                  mb: 2,
+                                                                  fontSize: { xs: '1rem', sm: '1.1rem', md: '1.2rem' }
                                                             }}
                                                       >
                                                             🎯 Required Skills
@@ -1178,20 +1232,31 @@ export default function PostJob() {
                                                                         }}
                                                                         disabled={submitting}
                                                                         size="small"
-                                                                        sx={{ flex: 1, minWidth: '200px' }}
+                                                                        sx={{
+                                                                              flex: 1,
+                                                                              minWidth: '200px',
+                                                                              '& .MuiOutlinedInput-root': {
+                                                                                    color: '#fff',
+                                                                                    '& fieldset': { borderColor: '#444' },
+                                                                              },
+                                                                        }}
                                                                   />
                                                                   <Button
                                                                         variant="outlined"
                                                                         onClick={handleAddSkill}
                                                                         disabled={!skillInput.trim() || submitting}
-                                                                        sx={{ textTransform: 'none' }}
+                                                                        sx={{
+                                                                              textTransform: 'none',
+                                                                              borderColor: '#444',
+                                                                              color: '#1976d2',
+                                                                        }}
                                                                   >
                                                                         Add Skill
                                                                   </Button>
                                                             </Box>
 
                                                             {errors.skillsRequired && (
-                                                                  <Typography variant="caption" sx={{ color: '#d32f2f' }}>
+                                                                  <Typography variant="caption" sx={{ color: '#f44336' }}>
                                                                         {errors.skillsRequired}
                                                                   </Typography>
                                                             )}
@@ -1257,7 +1322,7 @@ export default function PostJob() {
                                           variant="contained"
                                           startIcon={<SaveIcon />}
                                           onClick={handleSubmit}
-                                          disabled={submitting}
+                                          disabled={submitting || categories.length === 0}
                                           fullWidth
                                           sx={{ fontSize: { xs: '0.85rem', sm: '0.9rem', md: '1rem' } }}
                                     >
@@ -1289,6 +1354,7 @@ export default function PostJob() {
                                                                   fontSize: { xs: '0.75rem', sm: '0.8rem', md: '0.9rem' }
                                                             }}
                                                       >
+                                                            • Make sure you select a valid job category from the list<br />
                                                             • Write detailed job descriptions to attract better candidates<br />
                                                             • Include specific requirements and qualifications<br />
                                                             • Add multiple relevant skills to increase visibility<br />

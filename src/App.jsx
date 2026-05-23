@@ -36,6 +36,10 @@ import AdminPaymentsManagement from './page/adminDashboard/Adminpaymentsmanageme
 import PaymentCheckout from './page/payment/PaymentCheckout';
 import PaymentHistory from './page/payment/PaymentHistory';
 import HeaderCom from './components/HeaderCom';
+import ContactUs from './page/ContactUs';
+import JobApplications from './page/JobApplications';
+import EmployerApplicationsManagement from './page/EmployerApplicationsManagement';
+import Jobs_Enhanced from './page/Jobs_Enhanced';
 
 
 
@@ -88,9 +92,13 @@ function App() {
                   {/* <AppBarMain/> */}
                   <BrowserRouter>
                         {/* <Header /> */}
-                        <HeaderCom/>                        <Routes>
+                        <HeaderCom />
+                        <Routes>
                               <Route path="/" element={<Home />} />
+
                               <Route path="/jobs" element={<Jobs />} />
+                              <Route path='jobs-enhanced' element={<Jobs_Enhanced />} />
+                              
                               <Route path="/about-us" element={<About />} />
                               <Route path="/contact-us" element={<Contact />} />
                               {/* <Route path="/profile" element={<Profile />} /> */}
@@ -103,7 +111,7 @@ function App() {
                               <Route path="/register" element={<Register />} />
                               <Route path="/reset-password" element={<ResetPassword />} />
                               <Route path="/forgot-password" element={<ForgetPassword />} />
-                          
+
 
 
 
@@ -115,8 +123,10 @@ function App() {
                               {/* Employer routes */}
                               <Route path="/post-job" element={<PostJob />} />
                               <Route path="/company-profile" element={<CompanyProfileClaude />} />
+
                               <Route path="/edit-job/:jobId" element={<PostJob />} />
                               {/* <Route path="/employer-jobs" element={<EmployerJobs />} /> */}
+                             
 
                               {/* <Route path="/admin-dashboard" element={<ProtectedRoute requiredRole="admin"><AdminDashboard /></ProtectedRoute>} />
                               <Route path="/admin/jobs" element={<ProtectedRoute requiredRole="admin"><AdminJobsManagement /></ProtectedRoute>} />
@@ -132,6 +142,11 @@ function App() {
 
                               <Route path="/payment-checkout" element={<PaymentCheckout />} />
                               <Route path="/payment-history" element={<PaymentHistory />} />
+
+
+                              <Route path="/contact-us" element={<ContactUs />} />
+                              <Route path="/applications" element={<JobApplications />} />
+                              <Route path="/employer/applications" element={<EmployerApplicationsManagement />} />
 
                         </Routes>
 

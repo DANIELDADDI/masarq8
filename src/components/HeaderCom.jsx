@@ -116,6 +116,20 @@ export default function HeaderCom() {
 
                         <Button
                               color="inherit"
+                              onClick={() => navigateTo('/jobs-enhanced')}
+                              sx={{
+                                    textTransform: 'none',
+                                    fontSize: '0.95rem',
+                                    borderBottom: isActive('/jobs-enhanced') ? '3px solid rgb(0, 255, 255)' : 'none',
+                                    fontWeight: isActive('/jobs-enhanced') ? 700 : 500,
+                                    color: isActive('/jobs-enhanced') ? '#ffffff' : '#666'
+                              }}
+                        // startIcon={<WorkIcon />}
+                        >
+                              Jobs Enhanced 
+                        </Button>
+                        <Button
+                              color="inherit"
                               onClick={() => navigateTo('/about-us')}
                               sx={{
                                     textTransform: 'none',
