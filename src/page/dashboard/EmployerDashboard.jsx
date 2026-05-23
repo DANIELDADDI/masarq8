@@ -121,7 +121,7 @@ export default function EmployerDashboard() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#1d1d1d', minHeight: '100vh', py: 4 }}>
                         <Container maxWidth="lg">
@@ -538,6 +538,6 @@ export default function EmployerDashboard() {
                               </Button>
                         </DialogActions>
                   </Dialog>
-            </>
+            </Box>
       );
 }

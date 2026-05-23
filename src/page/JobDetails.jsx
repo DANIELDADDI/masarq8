@@ -26,7 +26,7 @@ export default function JobDetails() {
       if (!job) return <Typography>Loading job details...</Typography>;
 
       return (
-            <>
+            <Box>
                   {/* <ApplyJobModal
                         open={applyOpen}
                         job={jobDetails}
@@ -147,6 +147,6 @@ export default function JobDetails() {
                               </Grid>
                         </Grid>
                   </Box>
-            </>
+            </Box>
       );
 }

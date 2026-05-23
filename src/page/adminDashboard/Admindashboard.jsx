@@ -103,7 +103,7 @@ export default function AdminDashboard() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#1c1b1b', minHeight: '100vh', py: { xs: 2, sm: 3, md: 4 } }}>
                         <Container maxWidth="xl">
@@ -415,6 +415,6 @@ export default function AdminDashboard() {
                               </Grid>
                         </Container>
                   </Box>
-            </>
+            </Box>
       );
 }

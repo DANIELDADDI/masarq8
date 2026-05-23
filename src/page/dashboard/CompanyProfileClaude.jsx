@@ -219,7 +219,7 @@ export default function CompanyProfileClaude() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#000000', minHeight: '100vh', py: { xs: 2, sm: 3, md: 4 } }}>
                         <Container maxWidth="lg">
@@ -865,6 +865,6 @@ export default function CompanyProfileClaude() {
                               </Button>
                         </DialogActions>
                   </Dialog>
-            </>
+            </Box>
       );
 }

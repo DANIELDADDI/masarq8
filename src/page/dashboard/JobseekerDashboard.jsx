@@ -77,7 +77,7 @@ export default function JobseekerDashboard() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#181717', minHeight: '100vh', py: 4 }}>
                         <Container maxWidth="lg">
@@ -425,6 +425,6 @@ export default function JobseekerDashboard() {
                               </Card>
                         </Container>
                   </Box>
-            </>
+            </Box>
       );
 }

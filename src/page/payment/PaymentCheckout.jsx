@@ -8,7 +8,6 @@ import {Check as CheckIcon,Lock as LockIcon,CreditCard as CardIcon,AccountBalanc
       ArrowBack as ArrowBackIcon
 } from '@mui/icons-material';
 import subscriptionApi from '../../apiClaude/subscriptionApi';
-import paymentApi from '../../apiClaude/paymentApi';
 import PaymentModal from '../../components/PaymentModal';
 import authApi from '../../apiClaude/authApi';
 import { useToast } from '../../components/Toast';
@@ -34,7 +33,6 @@ export default function PaymentCheckout() {
       const [step, setStep] = useState(0);
       const [paymentTab, setPaymentTab] = useState(0);
       const [paymentModalOpen, setPaymentModalOpen] = useState(false);
-      const [paymentMethods, setPaymentMethods] = useState([]);
 
       const planId = searchParams.get('planId');
       const cycle = searchParams.get('cycle') || 'monthly';
@@ -53,7 +51,6 @@ export default function PaymentCheckout() {
             }
 
             fetchPlanDetails();
-            fetchPaymentMethods();
       }, [planId]);
 
       const fetchPlanDetails = async () => {
@@ -76,25 +73,38 @@ export default function PaymentCheckout() {
             }
       };
 
-      const fetchPaymentMethods = async () => {
-            try {
-                  const methods = await paymentApi.getPaymentMethods();
-                  setPaymentMethods(methods.data.methods || []);
-            } catch (error) {
-                  console.error('Error fetching payment methods:', error);
+      const getNumericPrice = (value) => {
+            const price = Number(value);
+            return Number.isFinite(price) ? price : 0;
+      };
+
+      const getPlanMonthlyPrice = () => {
+            return getNumericPrice(plan?.price_monthly ?? plan?.price ?? 0);
+      };
+
+      const getPlanYearlyPrice = () => {
+            if (plan?.price_yearly != null) {
+                  return getNumericPrice(plan.price_yearly);
             }
+            return getPlanMonthlyPrice() * 12;
+      };
+
+      const getPlanYearlyBasePrice = () => {
+            return getPlanMonthlyPrice() * 12;
       };
 
       const calculatePrice = () => {
             if (!plan) return 0;
-            const basePrice = plan.price;
             if (billingCycle === 'yearly') {
-                  return basePrice * 12 * 0.85; // 15% discount for yearly
+                  if (plan?.price_yearly != null) {
+                        return getPlanYearlyPrice();
+                  }
+                  return getPlanYearlyBasePrice() * 0.85;
             }
-            return basePrice;
+            return getPlanMonthlyPrice();
       };
 
-      const handlePaymentSuccess = (paymentData) => {
+      const handlePaymentSuccess = () => {
             showSuccess('Payment successful! Your subscription is now active.');
             setTimeout(() => {
                   navigate('/employer-dashboard');
@@ -118,12 +128,13 @@ export default function PaymentCheckout() {
       }
 
       const finalPrice = calculatePrice();
-      const discount = billingCycle === 'yearly' ? plan.price * 12 * 0.15 : 0;
+      const selectedPlanPrice = billingCycle === 'yearly' ? getPlanYearlyBasePrice() : getPlanMonthlyPrice();
+      const discount = billingCycle === 'yearly' ? Math.max(selectedPlanPrice - finalPrice, 0) : 0;
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
-                  <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: { xs: 2, sm: 4, md: 6 } }}>
+                  <Box sx={{ backgroundColor: '#2d2d2d', minHeight: '100vh', py: { xs: 2, sm: 4, md: 6 } }}>
                         <Container maxWidth="lg">
                               {/* Header */}
                               <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -151,6 +162,9 @@ export default function PaymentCheckout() {
                                     </Button>
                               </Box>
 
+
+
+
                               {/* Stepper */}
                               <Box sx={{ mb: 4 }}>
                                     <Stepper activeStep={step}>
@@ -166,6 +180,9 @@ export default function PaymentCheckout() {
                                     </Stepper>
                               </Box>
 
+
+
+
                               <Grid container spacing={3}>
                                     {/* Left Column - Checkout */}
                                     <Grid size={{xs:12, md:8}} >
@@ -178,11 +195,13 @@ export default function PaymentCheckout() {
                                                                         📋 Plan Details
                                                                   </Typography>
 
+
                                                                   <Alert severity="info" icon={<CheckIcon />}>
                                                                         You're upgrading to <strong>{plan.name}</strong> plan
                                                                   </Alert>
 
-                                                                  <Box sx={{ p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
+
+                                                                  <Box sx={{ p: 2, bgcolor: '#292828', borderRadius: 1 }}>
                                                                         <Stack spacing={2}>
                                                                               {/* Plan features */}
                                                                               <Box>
@@ -255,6 +274,9 @@ export default function PaymentCheckout() {
                                                                   </Button>
                                                             </Stack>
                                                       </TabPanel>
+
+
+
 
                                                       {/* Step 2: Payment Method */}
                                                       <TabPanel value={step} index={1}>
@@ -426,14 +448,14 @@ export default function PaymentCheckout() {
                                                                   📦 Order Summary
                                                             </Typography>
 
-                                                            <Box sx={{ p: 2, bgcolor: '#f5f5f5', borderRadius: 1 }}>
+                                                            <Box sx={{ p: 2, bgcolor: '#292828', borderRadius: 1 }}>
                                                                   <Stack spacing={2}>
                                                                         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
                                                                               <Typography variant="body2" sx={{ color: '#666' }}>
                                                                                     Plan {billingCycle === 'yearly' ? 'yearly' : 'monthly'}:
                                                                               </Typography>
                                                                               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                                                                                    KWD {billingCycle === 'yearly' ? (plan.price * 12).toFixed(3) : plan.price.toFixed(3)}
+                                                                                    KWD {selectedPlanPrice.toFixed(3)}
                                                                               </Typography>
                                                                         </Box>
 
@@ -496,6 +518,6 @@ export default function PaymentCheckout() {
                         }}
                         onPaymentSuccess={handlePaymentSuccess}
                   />
-            </>
+            </Box>
       );
 }

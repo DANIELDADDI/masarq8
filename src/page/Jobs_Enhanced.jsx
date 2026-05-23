@@ -122,7 +122,7 @@ export default function Jobs_Enhanced() {
       const jobTypes = [...new Set(jobs.map((job) => job.job_type))];
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <ApplyJobModal
                         open={applyOpen}
@@ -794,6 +794,6 @@ export default function Jobs_Enhanced() {
                               )}
                         </Box>
                   </Box>
-            </>
+            </Box>
       );
 }

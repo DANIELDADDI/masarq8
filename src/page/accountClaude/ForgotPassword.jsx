@@ -43,7 +43,7 @@ export default function ForgotPassword() {
       };
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Grid container sx={{ minHeight: '100vh' }}>
                         <Grid
@@ -162,6 +162,6 @@ export default function ForgotPassword() {
                               </Box>
                         </Grid>
                   </Grid>
-            </>
+            </Box>
       );
 }

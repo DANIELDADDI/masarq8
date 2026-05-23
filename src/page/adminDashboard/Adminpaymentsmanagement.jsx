@@ -143,7 +143,7 @@ export default function AdminPaymentsManagement() {
       }
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: { xs: 2, sm: 3, md: 4 } }}>
                         <Container maxWidth="xl">
@@ -413,6 +413,6 @@ export default function AdminPaymentsManagement() {
                               </Button>
                         </DialogActions>
                   </Dialog>
-            </>
+            </Box>
       );
 }

@@ -88,7 +88,7 @@ export default function Login() {
       };
 
       return (
-            <>
+            <Box>
                   <ToastComponent />
                   <Grid container sx={{ minHeight: '100vh' }}>
                         {/* Left side form */}
@@ -242,6 +242,6 @@ export default function Login() {
                               </Box>
                         </Grid>
                   </Grid>
-            </>
+            </Box>
       );
 }
