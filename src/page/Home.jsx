@@ -4,8 +4,7 @@ import { Search, Work, People, Business, LocationOn, AccessTime, TrendingUp } fr
 import { motion } from 'framer-motion';
 import AppBarMain from '../components/AppBarMain';
 import SearchAutocomplete from '../components/SearchAutocomplete';
-import { getFeaturedJobs } from '../api/jobs';
-import axios from 'axios';
+import axiosInstance from '../api/axiosInstance';
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet"
 import AccessTimeIcon from "@mui/icons-material/AccessTime"
 import BusinessCenterIcon from "@mui/icons-material/BusinessCenter"
@@ -25,11 +24,12 @@ const companies = ["KPC", "Alshaya", "Alganim", "Almula", "Burgan", "Kuwait Airl
 
 const Home = () => {
       const [jobData, setJobData] = useState([]);
+      const [categories, setCategories] = useState([]);
 
       useEffect(() => {
             const fetchJobs = async () => {
                   try {
-                        const response = await axios.get("http://localhost:5000/api/v1/jobs/featured/top");
+                        const response = await axiosInstance.get('/jobs/featured/top');
                         // ✅ drill down to the array
                         // console.log("Jobs response:", response.data);
                         // console.log("Jobs array:", response?.data?.data?.data);
@@ -48,6 +48,21 @@ const Home = () => {
             fetchJobs();
       }, []);
 
+      useEffect(() => {
+            const fetchCategories = async () => {
+                  try {
+                        const response = await axiosInstance.get('/job-categories');
+                        const categoryArray = response?.data?.data;
+                        setCategories(Array.isArray(categoryArray) ? categoryArray : []);
+                  } catch (error) {
+                        console.error("Error fetching job categories:", error);
+                        setCategories([]);
+                  }
+            };
+
+            fetchCategories();
+      }, []);
+
 
 
 
@@ -62,14 +77,33 @@ const Home = () => {
                   setFilters(prev => ({
                         ...prev,
                         search: selectedOption.data.company_name,
-                        companyId: selectedOption.data.employer_id
+                        companyId: selectedOption.data.employer_id,
+                        jobId: ''
                   }));
             } else if (selectedOption.type === 'job') {
                   setFilters(prev => ({
                         ...prev,
                         search: selectedOption.data.title,
-                        jobId: selectedOption.data.job_id
+                        jobId: selectedOption.data.id,
+                        companyId: selectedOption.data.employer_id || ''
                   }));
+            }
+      };
+
+      const handleSearchSubmit = async () => {
+            try {
+                  const response = await axiosInstance.get('/jobs', {
+                        params: {
+                              search: filters.search || undefined,
+                              category_id: filters.category || undefined,
+                              limit: 12
+                        }
+                  });
+                  const jobsArray = response?.data?.data?.data;
+                  setJobData(Array.isArray(jobsArray) ? jobsArray : []);
+            } catch (error) {
+                  console.error("Error searching jobs:", error);
+                  setJobData([]);
             }
       };
 
@@ -82,7 +116,9 @@ const Home = () => {
       const [filters, setFilters] = useState({
             search: '',
             location: '',
-            category: ''
+            category: '',
+            companyId: '',
+            jobId: ''
       });
 
       const containerVariants = {
@@ -214,29 +250,17 @@ const Home = () => {
                                                 <Grid size={{ xs: 12, md: 4 }} >
                                                       <SearchAutocomplete
                                                             onSearchSelect={handleSearchSelect}
+                                                            onSearchChange={(search) => setFilters(prev => ({
+                                                                  ...prev,
+                                                                  search,
+                                                                  companyId: '',
+                                                                  jobId: ''
+                                                            }))}
                                                             placeholder="Job Title or Company Name"
                                                       />
                                                 </Grid>
 
-                                                <Grid size={{ xs: 12, md: 3 }}>
-                                                      <TextField
-                                                            fullWidth
-                                                            select
-                                                            placeholder="Select Location"
-                                                            value={filters.location}
-                                                            onChange={(e) => setFilters({ ...filters, location: e.target.value })}
-                                                            InputProps={{
-                                                                  startAdornment: <LocationOn sx={{ mr: 1, color: 'text.secondary' }} />
-                                                            }}
-                                                      >
-                                                            <MenuItem value="">Select Location</MenuItem>
-                                                            <MenuItem value="New York">New York</MenuItem>
-                                                            <MenuItem value="Los Angeles">Los Angeles</MenuItem>
-                                                            <MenuItem value="Texas">Texas</MenuItem>
-                                                            <MenuItem value="Florida">Florida</MenuItem>
-                                                            <MenuItem value="Boston">Boston</MenuItem>
-                                                      </TextField>
-                                                </Grid>
+
 
                                                 <Grid size={{ xs: 12, md: 3 }}>
                                                       <TextField
@@ -247,10 +271,11 @@ const Home = () => {
                                                             onChange={(e) => setFilters({ ...filters, category: e.target.value })}
                                                       >
                                                             <MenuItem value="">Select Category</MenuItem>
-                                                            <MenuItem value="Hospitality & Tourism">Hospitality & Tourism</MenuItem>
-                                                            <MenuItem value="Media">Media</MenuItem>
-                                                            <MenuItem value="Construction">Construction</MenuItem>
-                                                            <MenuItem value="Commerce">Commerce</MenuItem>
+                                                            {categories.map((category) => (
+                                                                  <MenuItem key={category.id} value={category.id}>
+                                                                        {category.name}
+                                                                  </MenuItem>
+                                                            ))}
                                                       </TextField>
                                                 </Grid>
 
@@ -260,6 +285,7 @@ const Home = () => {
                                                             variant="contained"
                                                             size="large"
                                                             sx={{ py: 1.5 }}
+                                                            onClick={handleSearchSubmit}
                                                       >
                                                             Search
                                                       </Button>

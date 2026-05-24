@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {Box,Container,Card,CardContent,Typography,Button,Grid,Chip,Stack,CircularProgress,Alert,Paper,} from '@mui/material';
 import { ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon,  Star as StarIcon, LocationOn as LocationIcon, WorkOutline as WorkIcon,} from '@mui/icons-material';
+import VisibilityIcon from "@mui/icons-material/Visibility"
 
 import jobsApi from '../../apiClaude/jobsApi';
 import authApi from '../../apiClaude/authApi';
@@ -35,13 +36,15 @@ export default function FeaturedJobsPage() {
             try {
                   setLoading(true);
                   const result = await jobsApi.getFeaturedJobs();
-                  setJobs(result.data || []);
+                  const payload = result?.data || result;
+                  const jobsData = Array.isArray(payload) ? payload : payload?.data || [];
+                  setJobs(jobsData);
 
                   // Calculate stats - you might need to adjust based on your API response
                   setStats({
-                        totalFeatured: result.data?.length || 0,
-                        featuredLimit: result.limit || 10,
-                        remaining: (result.limit || 10) - (result.data?.length || 0),
+                        totalFeatured: jobsData.length || 0,
+                        featuredLimit: payload?.limit || 10,
+                        remaining: (payload?.limit || 10) - jobsData.length,
                   });
             } catch (error) {
                   showError(error.message || 'Failed to fetch featured jobs');
@@ -305,7 +308,7 @@ export default function FeaturedJobsPage() {
                                                                         <Button
                                                                               variant="outlined"
                                                                               fullWidth
-                                                                              startIcon={<EyeIcon />}
+                                                                              startIcon={<VisibilityIcon />}
                                                                               onClick={() => navigate(`/jobDetails/${job.id}`)}
                                                                         >
                                                                               View Public

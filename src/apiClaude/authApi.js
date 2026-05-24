@@ -1,6 +1,9 @@
 // src/api/authApi.js
 import API from '../config/axios';
 
+let cachedUser = null;
+let cachedUserString = null;
+
 export const authApi = {
       // Register user
       register: async (userData) => {
@@ -44,6 +47,8 @@ export const authApi = {
                         // Store token in localStorage
                         localStorage.setItem('token', response.data.data.token);
                         localStorage.setItem('user', JSON.stringify(response.data.data.user));
+                        cachedUser = response.data.data.user;
+                        cachedUserString = JSON.stringify(response.data.data.user);
 
                         return {
                               success: true,
@@ -83,6 +88,8 @@ export const authApi = {
                   if (response.data.success) {
                         // Update stored user data
                         localStorage.setItem('user', JSON.stringify(response.data.data));
+                        cachedUser = response.data.data;
+                        cachedUserString = JSON.stringify(response.data.data);
 
                         return {
                               success: true,
@@ -125,6 +132,8 @@ export const authApi = {
       logout: () => {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
+            cachedUser = null;
+            cachedUserString = null;
       },
 
       // Check if user is authenticated
@@ -134,8 +143,26 @@ export const authApi = {
 
       // Get stored user
       getStoredUser: () => {
-            const user = localStorage.getItem('user');
-            return user ? JSON.parse(user) : null;
+            const userString = localStorage.getItem('user');
+            if (!userString) {
+                  cachedUser = null;
+                  cachedUserString = null;
+                  return null;
+            }
+
+            if (userString === cachedUserString && cachedUser) {
+                  return cachedUser;
+            }
+
+            try {
+                  cachedUser = JSON.parse(userString);
+                  cachedUserString = userString;
+                  return cachedUser;
+            } catch (error) {
+                  cachedUser = null;
+                  cachedUserString = null;
+                  return null;
+            }
       },
 
       // Get token

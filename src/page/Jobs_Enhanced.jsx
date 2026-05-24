@@ -1,6 +1,6 @@
 // src/pages/Jobs.jsx - ENHANCED VERSION
 import { useEffect, useState } from "react";
-import { Box, Typography, Grid, Card, CardContent, Chip, Button, Stack, TextField, InputAdornment, CircularProgress, Paper, useTheme, useMediaQuery, Skeleton, Alert, FormControl, InputLabel, Select, MenuItem, Divider, } from "@mui/material";
+import { Box, Typography, Grid, Card, CardContent, Chip, Button, Stack, TextField, InputAdornment, CircularProgress, Paper, useTheme, useMediaQuery, Skeleton, Alert, FormControl, InputLabel, Select, MenuItem, Divider, Container, } from "@mui/material";
 import { Search as SearchIcon, LocationOn as LocationIcon, WorkOutline as WorkIcon, TrendingUp as TrendingIcon, Star as StarIcon, Business as BusinessIcon, } from "@mui/icons-material";
 import jobsApi from "../apiClaude/jobsApi";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -13,7 +13,7 @@ const planOrder = ["Premium", "Standard", "Basic", "Free"];
 
 const planConfig = {
       Premium: {
-            color: "#FFD700",
+            color: "#00b2cc",
             bgColor: "#fff8e1",
             borderColor: "#FBC02D",
             // icon: "👑",
@@ -34,9 +34,12 @@ const planConfig = {
             label: "Basic",
       },
       Free: {
-            color: "#9E9E9E",
-            bgColor: "#f5f5f5",
-            borderColor: "#757575",
+            // color: "#9E9E9E",
+            // bgColor: "#f5f5f5",
+            // borderColor: "#757575",
+            color: "#08a4b6",
+            bgColor: "#00e5ff",
+            borderColor: "#00b2cc",
             // icon: "📋",
             label: "Free",
       },
@@ -67,11 +70,11 @@ export default function Jobs_Enhanced() {
             try {
                   setLoading(true);
                   const response = await jobsApi.getAllJobs({}, 1, 1000);
+                  const payload = response?.data || response;
                   const jobList =
-                        Array.isArray(response) ? response :
-                              Array.isArray(response?.data) ? response.data :
-                                    Array.isArray(response?.data?.data) ? response.data.data :
-                                          [];
+                        Array.isArray(payload) ? payload :
+                              Array.isArray(payload?.data) ? payload.data :
+                                    [];
                   setJobs(jobList);
             } catch (error) {
                   console.error("Error fetching jobs:", error);
@@ -86,6 +89,8 @@ export default function Jobs_Enhanced() {
             if (isLaptop) return laptopSize;
             return laptopSize;
       };
+
+
 
       // Filter jobs based on search and filters
       const filteredJobs = jobs.filter((job) => {
@@ -111,6 +116,9 @@ export default function Jobs_Enhanced() {
             return acc;
       }, {});
 
+
+
+
       const handleApplyClick = (job) => {
             setSelectedJob(job);
             setApplyOpen(true);
@@ -123,7 +131,7 @@ export default function Jobs_Enhanced() {
       const jobTypes = [...new Set(jobs.map((job) => job.job_type))];
 
       return (
-            <Box>
+            <Container maxWidth="xl"  >
                   <ToastComponent />
                   <ApplyJobModal
                         open={applyOpen}
@@ -138,7 +146,7 @@ export default function Jobs_Enhanced() {
 
 
 
-                  <Box sx={{ background: "linear-gradient(135deg, #068181 0%, #048787 100%)", minHeight: "100vh", pb: 4 }}>
+                  <Box sx={{ background: "linear-gradient(135deg, #068181 0%, #048787 100%)", minHeight: "100vh", pb: 1 }}>
                         {/* Hero Section */}
                         <Box
                               sx={{
@@ -249,8 +257,8 @@ export default function Jobs_Enhanced() {
                         {/* Filters Section */}
                         <Box
                               sx={{
-                                    p: { xs: 2, md: 4 },
-                                    background: "#282828",
+                                    p: { xs:1 , md: 4 },
+                                    background: "#0a0a0a",
                                     borderRadius: "24px 24px 0 0",
                                     minHeight: "100vh",
                               }}
@@ -432,8 +440,8 @@ export default function Jobs_Enhanced() {
                                                                                     // border: `2px solid ${planConfig[plan].borderColor}`,
                                                                                     background:
                                                                                           plan === "Premium"
-                                                                                                ? `linear-gradient(135deg, ${planConfig[plan].bgColor} 0%, #000000 100%)`
-                                                                                                : "#252424",
+                                                                                                ? `linear-gradient(135deg, ${planConfig[plan].bgColor} 0%, #0a0a0a 100%)`
+                                                                                                : "#1a1a1a",
                                                                                     transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                                                                                     position: "relative",
                                                                                     overflow: "visible",
@@ -542,7 +550,7 @@ export default function Jobs_Enhanced() {
                                                                                                 // icon={<WorkIcon />}
                                                                                                 label={job.job_type}
                                                                                                 size="small"
-                                                                                                variant="outlined"
+                                                                                                // variant="outlined"
                                                                                                 sx={{
                                                                                                       fontSize: getFontSize(
                                                                                                             "0.5rem",
@@ -554,7 +562,7 @@ export default function Jobs_Enhanced() {
                                                                                           <Chip
                                                                                                 label={job.experience_level}
                                                                                                 size="small"
-                                                                                                variant="outlined"
+                                                                                                // variant="outlined"
                                                                                                 sx={{
                                                                                                       fontSize: getFontSize(
                                                                                                             "0.5rem",
@@ -574,7 +582,7 @@ export default function Jobs_Enhanced() {
                                                                                                 />}
                                                                                                 label={job.location}
                                                                                                 size="small"
-                                                                                                variant="outlined"
+                                                                                                // variant="outlined"
                                                                                                 sx={{
                                                                                                       fontSize: getFontSize(
                                                                                                             "0.5rem",
@@ -597,7 +605,7 @@ export default function Jobs_Enhanced() {
                                                                                                                         "0.5rem",
                                                                                                                         "0.5rem"
                                                                                                                   ),
-                                                                                                                 
+
                                                                                                             }}
                                                                                                       >
                                                                                                             {Number(job.salary_min).toLocaleString()} –{" "}
@@ -622,54 +630,10 @@ export default function Jobs_Enhanced() {
 
 
 
-                                                                                    {/* Location */}
-                                                                                    <Stack direction="row" spacing={0.5} sx={{ mb: 2 }}>
-                                                                                          <LocationIcon
-                                                                                                sx={{
-                                                                                                      fontSize: "0.5rem",
-                                                                                                      color: "#666",
-                                                                                                      flexShrink: 0,
-                                                                                                }}
-                                                                                          />
-                                                                                          <Typography
-                                                                                                variant="body2"
-                                                                                                sx={{
-                                                                                                      color: "#666",
-                                                                                                      fontSize: getFontSize(
-                                                                                                            "0.5rem",
-                                                                                                            "0.5rem",
-                                                                                                            "0.5rem"
-                                                                                                      ),
-                                                                                                }}
-                                                                                          >
-                                                                                                {job.location}
-                                                                                                {job.remote && " • Remote Available"}
-                                                                                          </Typography>
-                                                                                    </Stack>
 
                                                                                     <Divider sx={{ my: 1.5 }} />
 
-                                                                                    {/* Salary */}
-                                                                                    {job.salary_min && job.salary_max && (
-                                                                                          <Typography
-                                                                                                variant="body2"
-                                                                                                sx={{
-                                                                                                      color: planConfig[plan].color,
-                                                                                                      fontWeight: 700,
-                                                                                                      fontSize: getFontSize(
-                                                                                                            "0.5rem",
-                                                                                                            "0.5rem",
-                                                                                                            "0.5rem"
-                                                                                                      ),
-                                                                                                      mb: 1,
-                                                                                                }}
-                                                                                          >
-                                                                                                {Number(job.salary_min).toLocaleString()} –{" "}
-                                                                                                {Number(job.salary_max).toLocaleString()}{" "}
-                                                                                                {job.currency || "KWD"}
-                                                                                          </Typography>
-                                                                                    )}
-
+                                                                              
 
 
 
@@ -706,10 +670,10 @@ export default function Jobs_Enhanced() {
                                                                                                                               label={skill}
                                                                                                                               size="small"
                                                                                                                               sx={{
-                                                                                                                                    fontSize: "0.7rem",
+                                                                                                                                    fontSize: "0.6rem",
                                                                                                                                     height: "22px",
                                                                                                                               }}
-                                                                                                                              variant="outlined"
+                                                                                                                        // variant="outlined"
                                                                                                                         />
                                                                                                                   ))}
                                                                                                             {job.skills_required.length > 3 && (
@@ -717,10 +681,10 @@ export default function Jobs_Enhanced() {
                                                                                                                         label={`+${job.skills_required.length - 3}`}
                                                                                                                         size="small"
                                                                                                                         sx={{
-                                                                                                                              fontSize: "0.7rem",
+                                                                                                                              fontSize: "0.6rem",
                                                                                                                               height: "22px",
                                                                                                                         }}
-                                                                                                                        variant="outlined"
+                                                                                                                  // variant="outlined"
                                                                                                                   />
                                                                                                             )}
                                                                                                       </Stack>
@@ -735,7 +699,7 @@ export default function Jobs_Enhanced() {
 
                                                                               {/* Action Buttons */}
                                                                               <CardContent sx={{ pt: 0 }}>
-                                                                                    <Stack spacing={1}>
+                                                                                    <Stack spacing={1} direction="row">
                                                                                           <Button
                                                                                                 variant="contained"
                                                                                                 fullWidth
@@ -749,8 +713,8 @@ export default function Jobs_Enhanced() {
                                                                                                       borderRadius: "8px",
                                                                                                       textTransform: "none",
                                                                                                       fontSize: getFontSize(
-                                                                                                            "0.8rem",
-                                                                                                            "0.9rem",
+                                                                                                            "0.6rem",
+                                                                                                            "0.7rem",
                                                                                                             "1rem"
                                                                                                       ),
                                                                                                       "&:hover": {
@@ -768,13 +732,14 @@ export default function Jobs_Enhanced() {
                                                                                                 variant="outlined"
                                                                                                 fullWidth
                                                                                                 sx={{
+
                                                                                                       borderColor: planConfig[plan].borderColor,
                                                                                                       color: planConfig[plan].color,
                                                                                                       fontWeight: 600,
                                                                                                       textTransform: "none",
                                                                                                       fontSize: getFontSize(
-                                                                                                            "0.8rem",
-                                                                                                            "0.9rem",
+                                                                                                            "0.6rem",
+                                                                                                            "0.7rem",
                                                                                                             "1rem"
                                                                                                       ),
                                                                                                       borderRadius: "8px",
@@ -795,6 +760,6 @@ export default function Jobs_Enhanced() {
                               )}
                         </Box>
                   </Box>
-            </Box>
+            </Container>
       );
 }

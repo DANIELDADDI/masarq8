@@ -42,6 +42,7 @@ import EmployerApplicationsManagement from './page/EmployerApplicationsManagemen
 import Jobs_Enhanced from './page/Jobs_Enhanced';
 import EmployerJobsPage from './page/dashboard/EmployerJobsPage';
 import FeaturedJobsPage from './page/dashboard/FeaturedJobsPage';
+import EmployerDashboard_FIXED from './page/dashboard/EmployerDashboard_FIXED';
 
 
 
@@ -55,7 +56,7 @@ function App() {
                   mode: 'dark',
                   primary: {
                         main: '#00e5ff',
-                        light: '#69f0ff',
+                        light: '#00e5ff',
                         dark: '#00b2cc'
                   },
                   secondary: {
@@ -153,11 +154,19 @@ function App() {
 
                               <Route
                                     path="/employer-jobs"
-                                    element={<ProtectedRoute role="employer" element={<EmployerJobsPage />} />}
+                                    element={
+                                          <ProtectedRoute requiredRole="employer">
+                                                <EmployerJobsPage />
+                                          </ProtectedRoute>
+                                    }
                               />
                               <Route
                                     path="/featured-jobs"
-                                    element={<ProtectedRoute role="employer" element={<FeaturedJobsPage />} />}
+                                    element={
+                                          <ProtectedRoute requiredRole="employer">
+                                                <FeaturedJobsPage />
+                                          </ProtectedRoute>
+                                    }
                               />
 
                         </Routes>

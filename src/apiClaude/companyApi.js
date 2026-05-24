@@ -59,7 +59,8 @@ export const companyApi = {
 
                   const response = await API.post('/company/upload-logo', formData, {
                         headers: {
-                              'Content-Type': 'multipart/form-data'
+                              // ensure axios doesn't send the global JSON content-type so browser can set multipart boundary
+                              'Content-Type': undefined
                         }
                   });
 
@@ -84,7 +85,8 @@ export const companyApi = {
 
                   const response = await API.post('/company/upload-cover', formData, {
                         headers: {
-                              'Content-Type': 'multipart/form-data'
+                              // ensure axios doesn't send the global JSON content-type so browser can set multipart boundary
+                              'Content-Type': undefined
                         }
                   });
 

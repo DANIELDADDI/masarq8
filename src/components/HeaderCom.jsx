@@ -415,7 +415,7 @@ export default function HeaderCom() {
                               <Box
                                     sx={{
                                           p: 2,
-                                          backgroundColor: 'white',
+                                          backgroundColor: '#1a1a1a',
                                           borderRadius: 1,
                                           mb: 3,
                                           textAlign: 'center'
@@ -425,7 +425,7 @@ export default function HeaderCom() {
                                           sx={{
                                                 width: 60,
                                                 height: 60,
-                                                backgroundColor: '#1976d2',
+                                                backgroundColor: '#00adaa',
                                                 fontSize: '1.5rem',
                                                 fontWeight: 700,
                                                 mx: 'auto',
@@ -537,7 +537,7 @@ export default function HeaderCom() {
                                                 sx={{
                                                       borderRadius: 1,
                                                       mb: 1,
-                                                      backgroundColor: isActive('/post-job') ? '#e3f2fd' : 'transparent'
+                                                      backgroundColor: isActive('/post-job') ? '#00a298' : 'transparent'
                                                 }}
                                           >
                                                 <ListItemIcon>

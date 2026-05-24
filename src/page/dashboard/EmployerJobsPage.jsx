@@ -7,7 +7,7 @@ import {Box,Container,Card,CardContent,Typography,Table,TableBody,TableCell,Tabl
 import { ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon,  Star as StarIcon, CheckCircle as CheckCircleIcon, Close as CloseIcon,
       // FileText as FileTextIcon,
 } from '@mui/icons-material';
-
+import VisibilityIcon from "@mui/icons-material/Visibility"
 import jobsApi from '../../apiClaude/jobsApi';
 
 import authApi from '../../apiClaude/authApi';
@@ -45,17 +45,19 @@ export default function EmployerJobsPage() {
             try {
                   setLoading(true);
                   const result = await jobsApi.getEmployerJobs();
-                  setJobs(result.data || []);
+                  const payload = result?.data || result;
+                  const jobsData = Array.isArray(payload) ? payload : payload?.data || [];
+                  setJobs(jobsData);
 
                   // Calculate stats
-                  const active = result.data?.filter(j => j.status === 'active' && !j.is_deleted).length || 0;
-                  const closed = result.data?.filter(j => j.status === 'closed' || j.is_deleted).length || 0;
+                  const active = jobsData.filter(j => j.status === 'active' && !j.is_deleted).length || 0;
+                  const closed = jobsData.filter(j => j.status === 'closed' || j.is_deleted).length || 0;
 
                   setStats({
-                        total: result.data?.length || 0,
+                        total: jobsData.length || 0,
                         active,
                         closed,
-                        applications: result.data?.reduce((sum, j) => sum + (j.applications_count || 0), 0) || 0,
+                        applications: jobsData.reduce((sum, j) => sum + (j.applications_count || 0), 0) || 0,
                   });
             } catch (error) {
                   showError(error.message || 'Failed to fetch jobs');
@@ -141,7 +143,7 @@ export default function EmployerJobsPage() {
       return (
             <>
                   <ToastComponent />
-                  <Box sx={{ backgroundColor: '#f5f5f5', minHeight: '100vh', py: { xs: 3, sm: 4, md: 6 } }}>
+                  <Box sx={{ backgroundColor: '#000000', minHeight: '100vh', py: { xs: 3, sm: 4, md: 6 } }}>
                         <Container maxWidth="lg">
                               {/* Header */}
                               <Box sx={{ mb: { xs: 3, sm: 4, md: 6 } }}>
@@ -246,7 +248,7 @@ export default function EmployerJobsPage() {
                                           <TableContainer>
                                                 <Table>
                                                       <TableHead>
-                                                            <TableRow sx={{ backgroundColor: '#f5f5f5' }}>
+                                                            <TableRow sx={{ backgroundColor: '#3d3b3b' }}>
                                                                   <TableCell sx={{ fontWeight: 700 }}>Job Title</TableCell>
                                                                   <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
                                                                   <TableCell sx={{ fontWeight: 700 }}>Posted Date</TableCell>
@@ -285,7 +287,7 @@ export default function EmployerJobsPage() {
                                                                                     <Button
                                                                                           size="small"
                                                                                           variant="outlined"
-                                                                                          startIcon={<EyeIcon />}
+                                                                                          startIcon={<VisibilityIcon />}
                                                                                           onClick={() => handleViewDetails(job)}
                                                                                     >
                                                                                           View

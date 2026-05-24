@@ -148,6 +148,13 @@ export default function CompanyProfileClaude() {
                         established_year: formData.establishedYear,
                   };
 
+                  // Remove optional empty values to avoid server-side validation failures
+                  Object.keys(data).forEach((key) => {
+                        if (data[key] === '' || data[key] === null || data[key] === undefined) {
+                              delete data[key];
+                        }
+                  });
+
                   if (profile?.id) {
                         await companyApi.updateProfile(data);
                   } else {
@@ -262,7 +269,8 @@ export default function CompanyProfileClaude() {
                                                 bottom: { xs: 8, sm: 12, md: 16 },
                                                 right: { xs: 8, sm: 12, md: 16 },
                                                 display: 'flex',
-                                                gap: { xs: 0.5, sm: 1 }
+                                                gap: { xs: 0.5, sm: 1 },
+                                                zIndex: 10
                                           }}
                                     >
                                           <Button
@@ -271,10 +279,12 @@ export default function CompanyProfileClaude() {
                                                 startIcon={<PhotoCameraIcon />}
                                                 onClick={() => setImageDialog({ ...imageDialog, type: 'cover', open: true })}
                                                 sx={{
-                                                      backgroundColor: 'rgba(255,255,255,0.95)',
-                                                      color: '#fffefe',
+                                                      backgroundColor: '#1976d2',
+                                                      color: '#ffffff',
                                                       fontSize: { xs: '0.75rem', sm: '0.85rem', md: '0.95rem' },
-                                                      '&:hover': { backgroundColor: 'rgba(255,255,255,1)' }
+                                                      padding: { xs: '6px 12px', sm: '8px 16px' },
+                                                      fontWeight: 600,
+                                                      '&:hover': { backgroundColor: '#1565c0' }
                                                 }}
                                           >
                                                 Change Cover

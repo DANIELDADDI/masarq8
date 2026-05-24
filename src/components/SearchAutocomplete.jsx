@@ -1,34 +1,9 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import {Box, TextField,Autocomplete,Typography,Chip,Paper,ListItem,ListItemText,ListItemIcon,Divider,useTheme,alpha,CircularProgress} from '@mui/material';
-import {Search,Business,Work,LocationOn,TrendingUp} from '@mui/icons-material';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { Box, TextField, Autocomplete, Typography, Paper, ListItem, ListItemText, ListItemIcon, useTheme, alpha, CircularProgress } from '@mui/material';
+import { Search, Business, Work } from '@mui/icons-material';
+import { motion } from 'framer-motion';
+import axiosInstance from '../api/axiosInstance';
 
-// Mock data simulating your database tables
-const mockEmployers = [
-      { id: 1, company_name: "TechCorp Inc", industry: "Technology", location: "San Francisco, CA" },
-      { id: 2, company_name: "HealthPlus Medical", industry: "Healthcare", location: "Boston, MA" },
-      { id: 3, company_name: "FinancePro Solutions", industry: "Finance", location: "New York, NY" },
-      { id: 4, company_name: "MarketingGenius Agency", industry: "Marketing", location: "Chicago, IL" },
-      { id: 5, company_name: "StartupInnovate", industry: "Technology", location: "Austin, TX" },
-      { id: 6, company_name: "GlobalTech Systems", industry: "Technology", location: "Seattle, WA" },
-      { id: 7, company_name: "EduLearn Platforms", industry: "Education", location: "Denver, CO" },
-      { id: 8, company_name: "GreenEnergy Solutions", industry: "Energy", location: "Portland, OR" }
-];
-
-const mockJobs = [
-      { id: 1, title: "Senior Frontend Developer", company_id: 1, location: "San Francisco, CA", type: "Full Time" },
-      { id: 2, title: "Data Scientist", company_id: 2, location: "Boston, MA", type: "Full Time" },
-      { id: 3, title: "Financial Analyst", company_id: 3, location: "New York, NY", type: "Full Time" },
-      { id: 4, title: "Digital Marketing Manager", company_id: 4, location: "Chicago, IL", type: "Full Time" },
-      { id: 5, title: "Full Stack Developer", company_id: 5, location: "Austin, TX", type: "Full Time" },
-      { id: 6, title: "Cloud Architect", company_id: 6, location: "Seattle, WA", type: "Full Time" },
-      { id: 7, title: "Product Manager", company_id: 7, location: "Denver, CO", type: "Full Time" },
-      { id: 8, title: "DevOps Engineer", company_id: 1, location: "Remote", type: "Full Time" },
-      { id: 9, title: "UX Designer", company_id: 5, location: "Austin, TX", type: "Full Time" },
-      { id: 10, title: "Sales Manager", company_id: 3, location: "New York, NY", type: "Full Time" }
-];
-
-// Custom Paper component for Autocomplete
 const CustomPaper = (props) => {
       const theme = useTheme();
       return (
@@ -45,7 +20,7 @@ const CustomPaper = (props) => {
       );
 };
 
-const SearchAutocomplete = ({ onSearchSelect, placeholder = "Job Title or Company Name..." }) => {
+const SearchAutocomplete = ({ onSearchSelect, onSearchChange, placeholder = "Job Title or Company Name..." }) => {
       const [inputValue, setInputValue] = useState('');
       const [value, setValue] = useState(null);
       const [open, setOpen] = useState(false);
@@ -53,79 +28,79 @@ const SearchAutocomplete = ({ onSearchSelect, placeholder = "Job Title or Compan
       const [options, setOptions] = useState([]);
       const theme = useTheme();
 
-      // Simulate API call to search database
-      const searchDatabase = async (searchTerm) => {
+      const searchDatabase = async (searchTerm, signal) => {
             setLoading(true);
 
-            // Simulate network delay
-            await new Promise(resolve => setTimeout(resolve, 300));
+            try {
+                  const response = await axiosInstance.get('/jobs/search', {
+                        params: { q: searchTerm, limit: 10 },
+                        signal
+                  });
+                  const jobs = response?.data?.data?.data || [];
+                  const companiesByName = new Map();
 
-            const searchTermLower = searchTerm.toLowerCase();
+                  const jobResults = jobs.map((job) => {
+                        if (job.company_name) {
+                              companiesByName.set(job.company_name, job);
+                        }
 
-            // Search employers table
-            const companyResults = mockEmployers
-                  .filter(employer =>
-                        employer.company_name.toLowerCase().includes(searchTermLower) ||
-                        employer.industry.toLowerCase().includes(searchTermLower)
-                  )
-                  .map(employer => ({
-                        id: `company_${employer.id}`,
-                        type: 'company',
-                        primary: employer.company_name,
-                        secondary: `${employer.industry} • ${employer.location}`,
-                        icon: <Business />,
-                        data: employer
-                  }));
+                        const fallbackCompany = `${job.first_name || ''} ${job.last_name || ''}`.trim();
 
-            // Search jobs table
-            const jobResults = mockJobs
-                  .filter(job =>
-                        job.title.toLowerCase().includes(searchTermLower)
-                  )
-                  .map(job => {
-                        const company = mockEmployers.find(emp => emp.id === job.company_id);
                         return {
                               id: `job_${job.id}`,
                               type: 'job',
                               primary: job.title,
-                              secondary: `${company?.company_name || 'Unknown'} • ${job.location}`,
+                              secondary: `${job.company_name || fallbackCompany || 'Unknown company'} - ${job.location || 'Location not specified'}`,
                               icon: <Work />,
-                              data: { ...job, company }
+                              data: job
                         };
                   });
 
-            // Combine and limit results
-            const combinedResults = [...companyResults, ...jobResults].slice(0, 10);
+                  const companyResults = Array.from(companiesByName.values()).map((job) => ({
+                        id: `company_${job.employer_id || job.company_name}`,
+                        type: 'company',
+                        primary: job.company_name,
+                        secondary: `${job.category_name || 'Company'} - ${job.location || 'Kuwait'}`,
+                        icon: <Business />,
+                        data: job
+                  }));
 
-            setLoading(false);
-            return combinedResults;
+                  return [...companyResults, ...jobResults].slice(0, 10);
+            } finally {
+                  setLoading(false);
+            }
       };
 
-      // Debounced search effect
       useEffect(() => {
             if (inputValue.length < 2) {
                   setOptions([]);
                   return;
             }
 
+            const controller = new AbortController();
             const timer = setTimeout(async () => {
-                  const results = await searchDatabase(inputValue);
-                  setOptions(results);
+                  try {
+                        const results = await searchDatabase(inputValue, controller.signal);
+                        setOptions(results);
+                  } catch (error) {
+                        if (error.name !== 'CanceledError' && error.name !== 'AbortError') {
+                              console.error('Error searching jobs:', error);
+                              setOptions([]);
+                        }
+                  }
             }, 200);
 
-            return () => clearTimeout(timer);
+            return () => {
+                  clearTimeout(timer);
+                  controller.abort();
+            };
       }, [inputValue]);
-
-      // ! Popular searches (could come from analytics in real app)
-      const popularSearches = useMemo(() => [
-            { id: 'pop_1', type: 'popular', primary: 'Frontend Developer', icon: <TrendingUp /> },
-            { id: 'pop_2', type: 'popular', primary: 'Data Scientist', icon: <TrendingUp /> },
-            { id: 'pop_3', type: 'popular', primary: 'Product Manager', icon: <TrendingUp /> },
-            { id: 'pop_4', type: 'popular', primary: 'TechCorp', icon: <TrendingUp /> }
-      ], []);
 
       const handleInputChange = (event, newInputValue) => {
             setInputValue(newInputValue);
+            if (onSearchChange) {
+                  onSearchChange(newInputValue);
+            }
       };
 
       const handleChange = (event, newValue) => {
@@ -175,23 +150,11 @@ const SearchAutocomplete = ({ onSearchSelect, placeholder = "Job Title or Compan
                                     </Typography>
                               }
                         />
-                        {option.type === 'popular' && (
-                              <Chip
-                                    label="Popular"
-                                    size="small"
-                                    sx={{
-                                          backgroundColor: alpha(theme.palette.primary.main, 0.1),
-                                          color: theme.palette.primary.main,
-                                          fontSize: '0.7rem'
-                                    }}
-                              />
-                        )}
                   </ListItem>
             </motion.div>
       );
 
       const groupBy = (option) => {
-            if (option.type === 'popular') return 'Popular Searches';
             if (option.type === 'company') return 'Companies';
             return 'Job Titles';
       };
@@ -208,9 +171,7 @@ const SearchAutocomplete = ({ onSearchSelect, placeholder = "Job Title or Compan
                         onOpen={() => setOpen(true)}
                         onClose={() => setOpen(false)}
                         loading={loading}
-                        options={inputValue.length < 2 ? popularSearches : options}
-                        // options={inputValue.length < 2 ? options : ''}
-
+                        options={options}
                         groupBy={inputValue.length < 2 ? undefined : groupBy}
                         getOptionLabel={getOptionLabel}
                         renderOption={renderOption}
@@ -265,84 +226,8 @@ const SearchAutocomplete = ({ onSearchSelect, placeholder = "Job Title or Compan
                               }
                         }}
                   />
-
-                  {/* Recent Searches Chip Display */}
-                  {/* <AnimatePresence>
-                        {inputValue.length === 0 && (
-                              <motion.div
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -10 }}
-                                    transition={{ duration: 0.3 }}
-                              >
-                                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mt: 2 }}>
-                                          <Typography variant="body2" sx={{ color: 'text.secondary', width: '100%', mb: 1 }}>
-                                                Try searching for:
-                                          </Typography>
-                                          {['Developer', 'Designer', 'Manager', 'Engineer', 'Marketing', 'Sales'].map((term) => (
-                                                <motion.div
-                                                      key={term}
-                                                      whileHover={{ scale: 1.05 }}
-                                                      whileTap={{ scale: 0.95 }}
-                                                >
-                                                      <Chip
-                                                            label={term}
-                                                            size="small"
-                                                            onClick={() => setInputValue(term)}
-                                                            sx={{
-                                                                  backgroundColor: alpha(theme.palette.primary.main, 0.1),
-                                                                  color: theme.palette.primary.main,
-                                                                  cursor: 'pointer',
-                                                                  '&:hover': {
-                                                                        backgroundColor: alpha(theme.palette.primary.main, 0.2)
-                                                                  }
-                                                            }}
-                                                      />
-                                                </motion.div>
-                                          ))}
-                                    </Box>
-                              </motion.div>
-                        )}
-                  </AnimatePresence> */}
             </Box>
       );
 };
-
-// Usage example in a search component
-// const SearchFilterSection = () => {
-//       const theme = useTheme();
-
-//       const handleSearchSelect = (selectedOption) => {
-//             console.log('Selected:', selectedOption);
-//             // Handle the selection - could be navigation, filtering, etc.
-//             if (selectedOption.type === 'company') {
-//                   // Navigate to company page or filter by company
-//                   console.log('Company selected:', selectedOption.data);
-//             } else if (selectedOption.type === 'job') {
-//                   // Navigate to job page or filter by job
-//                   console.log('Job selected:', selectedOption.data);
-//             }
-//       };
-
-//       return (
-//             <Box sx={{
-//                   p: 3,
-//                   backgroundColor: theme.palette.background.default,
-//                   borderRadius: 2
-//             }}>
-//                   <Typography variant="h5" gutterBottom sx={{ mb: 3 }}>
-//                         Find Your Dream Job
-//                   </Typography>
-
-//                   <SearchAutocomplete
-//                         onSearchSelect={handleSearchSelect}
-//                         placeholder="Search for jobs, companies, or titles..."
-//                   />
-//             </Box>
-//       );
-// };
-
-
-// export { SearchFilterSection };
 
 export default SearchAutocomplete;

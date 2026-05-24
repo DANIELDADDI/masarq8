@@ -1,8 +1,8 @@
 // src/pages/EmployerDashboard.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Box, Container, Grid, Card, CardContent, Typography, Button, Tab, Tabs, Stack, Alert, CircularProgress, Table, TableBody,TableCell,TableContainer,TableHead,TableRow,Avatar,Chip,Dialog,DialogTitle,DialogContent,DialogActions} from '@mui/material';
-import {PostAdd as PostAddIcon,Visibility as ViewsIcon,GroupAdd as ApplicationsIcon,TrendingUp as StatsIcon,Star as StarIcon,Edit as EditIcon,Delete as DeleteIcon,Close as CloseIcon} from '@mui/icons-material';
+import { Box, Container, Grid, Card, CardContent, Typography, Button, Tab, Tabs, Stack, Alert, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Avatar, Chip, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { PostAdd as PostAddIcon, Visibility as ViewsIcon, GroupAdd as ApplicationsIcon, TrendingUp as StatsIcon, Star as StarIcon, Edit as EditIcon, Delete as DeleteIcon, Close as CloseIcon } from '@mui/icons-material';
 import authApi from '../../apiClaude/authApi';
 import jobsApi from '../../apiClaude/jobsApi';
 import subscriptionApi from '../../apiClaude/subscriptionApi';
@@ -55,20 +55,23 @@ export default function EmployerDashboard() {
             try {
                   setLoading(true);
 
+                  // Fetch my jobs
+                  const jobsResponse = await jobsApi.getMyJobs(1, 5);
+                  const jobsPayload = jobsResponse?.data || jobsResponse;
+                  const jobsArray = Array.isArray(jobsPayload) ? jobsPayload : jobsPayload?.data || [];
+
+                  setMyJobs(jobsArray);
+
                   // Fetch subscription
                   const sub = await subscriptionApi.getMySubscription();
                   setSubscription(sub);
 
-                  // Fetch my jobs
-                  const jobs = await jobsApi.getMyJobs(1, 100);
-                  setMyJobs(jobs.data || []);
-
                   // Calculate stats
                   setStats({
-                        totalJobs: jobs.data?.length || 0,
-                        totalApplications: jobs.data?.reduce((sum, job) => sum + (job.applications_count || 0), 0) || 0,
-                        totalViews: jobs.data?.reduce((sum, job) => sum + (job.views_count || 0), 0) || 0,
-                        featuredJobs: jobs.data?.filter(job => job.is_featured).length || 0
+                        totalJobs: jobsArray.length || 0,
+                        totalApplications: jobsArray.reduce((sum, job) => sum + (job.applications_count || 0), 0) || 0,
+                        totalViews: jobsArray.reduce((sum, job) => sum + (job.views_count || 0), 0) || 0,
+                        featuredJobs: jobsArray.filter(job => job.is_featured).length || 0
                   });
             } catch (error) {
                   showError(error.message || 'Failed to load dashboard');
@@ -126,7 +129,7 @@ export default function EmployerDashboard() {
                   <Box sx={{ backgroundColor: '#1d1d1d', minHeight: '100vh', py: 4 }}>
                         <Container maxWidth="lg">
 
-                              
+
                               {/* Welcome Section */}
                               <Box sx={{ mb: 4 }}>
                                     <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
@@ -180,7 +183,7 @@ export default function EmployerDashboard() {
 
                               {/* Stats Section */}
                               <Grid container spacing={3} sx={{ mb: 4 }}>
-                                    <Grid size={{xs:12, sm:6, md:3}} >
+                                    <Grid size={{ xs: 12, sm: 6, md: 3 }} >
                                           <Card sx={{ textAlign: 'center', py: 2 }}>
                                                 <CardContent>
                                                       <PostAddIcon sx={{ fontSize: 40, color: '#1976d2', mb: 1 }} />
@@ -403,7 +406,7 @@ export default function EmployerDashboard() {
                                                                         </Typography>
                                                                   </Grid>
 
-                                                                  <Grid size={{ xs: 12, sm: 6}}>
+                                                                  <Grid size={{ xs: 12, sm: 6 }}>
                                                                         <Typography variant="body2" sx={{ color: '#666' }}>
                                                                               Phone
                                                                         </Typography>
@@ -412,8 +415,8 @@ export default function EmployerDashboard() {
                                                                         </Typography>
                                                                   </Grid>
 
-                                                                  <Grid size={{ xs: 12}}>
-                                                                        <Button variant="contained" onClick={()=> navigate('/company-profile')}>
+                                                                  <Grid size={{ xs: 12 }}>
+                                                                        <Button variant="contained" onClick={() => navigate('/company-profile')}>
                                                                               Edit Company Profile
                                                                         </Button>
                                                                   </Grid>

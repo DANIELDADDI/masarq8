@@ -197,7 +197,8 @@ export default function PostJob() {
                         showSuccess('Job posted successfully!');
                   }
 
-                  setTimeout(() => navigate('/employer-dashboard'), 1500);
+                  // setTimeout(() => navigate('/employer-dashboard'), 1500);
+                  setTimeout(() => navigate('/employer-jobs'), 1500);
             } catch (error) {
                   console.error('Job submission error:', error);
 
@@ -628,6 +629,10 @@ export default function PostJob() {
                                           </Stack>
                                     </CardContent>
                               </Card>
+
+
+
+
 
                               {/* Action Buttons */}
                               <Paper
